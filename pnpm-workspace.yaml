@@ -2,6 +2,10 @@ packages:
   - "apps/*"
   - "packages/*"
 
+overrides:
+    minimatch: "11.0.10"
+    tar: "8.0.2"
+
 allowBuilds:
   electron: true
   electron-winstaller: true

@@ -1,6 +1,11 @@
 {
-  "$schema": "https://renovatebot.com",
-  "extends": ["config:best-practices", ":semanticCommitTypeAll(ci)", ":disableRateLimiting", ":disableDependencyDashboard"],
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": [
+    "config:best-practices",
+    ":semanticCommitTypeAll(ci)",
+    ":disableRateLimiting",
+    ":disableDependencyDashboard"
+  ],
   "semanticCommits": "enabled",
   "commitMessageLowerCase": "auto",
   "prBodyNotes": [],
@@ -13,6 +18,10 @@
       "groupName": "npm minor and patch updates",
       "groupSlug": "npm-minor-patch"
     },
-    { "matchManagers": ["npm"], "matchUpdateTypes": ["major"], "groupName": null }
+    {
+      "matchManagers": ["npm"],
+      "matchUpdateTypes": ["major"],
+      "groupName": null
+    }
   ]
 }

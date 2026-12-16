@@ -3,22 +3,38 @@ export default {
   artifactName: "${productName}-v${version}-${os}-${arch}.${ext}",
   productName: "Android Messages",
   copyright: "Copyright 2026 OrangeDrangon",
-  files: ["app/**/*", "resources/**/*"],
-  directories: { buildResources: "resources", output: "dist" },
-  publish: [{ provider: "github", releaseType: "draft" }],
+  files: [
+    "app/**/*.js",
+    "resources/tray/**/*",
+    "resources/icons/{64x64,128x128,512x512}.png",
+  ],
+  directories: {
+    buildResources: "resources",
+    output: "dist",
+  },
+  publish: [
+    {
+      provider: "github",
+      releaseType: "draft",
+    },
+  ],
+  // Use the static Type-2 AppImage runtime to avoid requiring legacy libfuse2.
+  toolsets: {
+    appimage: "1.0.3",
+  },
   linux: {
     target: ["AppImage", "deb", "pacman", "rpm", "freebsd", "zip"],
     executableName: "AndroidMessages",
     category: "Network",
-    desktop: { entry: { Name: "Android Messages Desktop" } }
+    desktop: { entry: { Name: "Android Messages Desktop" } },
   },
   win: { target: ["nsis", "portable", "zip"] },
   mac: {
     category: "public.app-category.social-networking",
-    target: { target: "default", arch: "universal" }
+    target: { target: "default", arch: "universal" },
   },
   portable: {
-    artifactName: "${productName}-v${version}-${os}-${arch}.portable.${ext}"
+    artifactName: "${productName}-v${version}-${os}-${arch}.portable.${ext}",
   },
-  nsis: { allowToChangeInstallationDirectory: true, oneClick: false }
+  nsis: { allowToChangeInstallationDirectory: true, oneClick: false },
 };

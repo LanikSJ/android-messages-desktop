@@ -20,6 +20,7 @@ Inspired by:
 - [🍏 Install on MacOS via Homebrew](#-install-on-macos-via-homebrew)
 - [🪟 Install on Windows via Scoop](#-install-on-windows-via-scoop)
 - [🪟 Portable Mode (Windows)](#-portable-mode-windows)
+- [🎨 Custom Stylesheet](#-custom-stylesheet)
 - [🤝 Contributions](#-contributions)
 - [💻 Developer Environment](#-developer-environment)
 - [📄 License](#-license)
@@ -47,6 +48,19 @@ To run the application in portable mode:
 1. Download the Windows `.zip` version from the releases page and extract it to your desired location.
 2. Create an empty file named `portable.txt` in the same folder as the executable.
 3. Launch the app. A `data` folder will be automatically created to store your app data and settings in the same folder as the executable.
+
+## 🎨 Custom Stylesheet
+
+You can customize the appearance of Google Messages using your own CSS:
+
+1. Open **Settings → Custom Stylesheet → Open Stylesheet** (on macOS:
+   **Android Messages → Preferences → Custom Stylesheet → Open
+   Stylesheet**). This creates and opens `custom.css` in your app data
+   directory (or the `data` folder in portable mode).
+2. Turn on **Enable Custom Stylesheet** in the same menu.
+3. Save edits to `custom.css` to reload styles live, or use **Reload
+   Stylesheet** to reapply manually. Use **View → Toggle Developer Tools**
+   to inspect page selectors.
 
 ## 🤝 Contributions
 

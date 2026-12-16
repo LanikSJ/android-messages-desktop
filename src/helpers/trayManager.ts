@@ -1,4 +1,12 @@
-import { app, Menu, MenuItemConstructorOptions, nativeImage, Tray } from "electron";
+import { createHash } from "node:crypto";
+import {
+  app,
+  Menu,
+  MenuItemConstructorOptions,
+  nativeImage,
+  NativeImage,
+  Tray,
+} from "electron";
 import path from "path";
 import { trayMenuTemplate } from "../menu/trayMenu";
 import {
@@ -11,13 +19,25 @@ import {
   UUID_NAMESPACE,
 } from "./constants";
 import { settings } from "./settings";
-import { v5 as uuidv5 } from "uuid";
 import { separator } from "../menu/items/separator";
 import { getMainWindow } from "./getMainWindow";
+import { showMacDock } from "./macDock";
 
-// bring the settings into scoped
-const { trayEnabled, seenMinimizeToTrayWarning, monochromeIconEnabled, showIconsInRecentConversationTrayEnabled, trayIconRedDotEnabled } =
-  settings;
+function uuidv5(name: string, namespace: string): string {
+  const nsHex = namespace.replace(/-/g, "");
+  if (!/^[0-9a-fA-F]{32}$/.test(nsHex)) {
+    throw new TypeError(`Invalid UUID namespace: ${namespace}`);
+  }
+  const nsBytes = Buffer.from(nsHex, "hex");
+  const hash = createHash("sha1")
+    .update(Buffer.concat([nsBytes, Buffer.from(name, "utf8")]))
+    .digest();
+  const bytes = hash.subarray(0, 16);
+  bytes[6] = (bytes[6] & 0x0f) | 0x50;
+  bytes[8] = (bytes[8] & 0x3f) | 0x80;
+  const hex = bytes.toString("hex");
+  return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20, 32)}`;
+}
 
 export interface Conversation {
   name: string | null | undefined;
@@ -27,18 +47,21 @@ export interface Conversation {
 }
 
 export class TrayManager {
-  public enabled = trayEnabled.value;
+  public enabled: boolean;
   private messagesAreUnread = false;
   private recentConversations: Conversation[] = [];
 
   public tray: Tray | null = null;
 
   constructor() {
-    trayEnabled.subscribe((val) => {
-      this.handleTrayEnabledToggle(val);
-    });
-    monochromeIconEnabled.subscribe(() => this.tray?.setImage(this.getIconPath()));
-    trayIconRedDotEnabled.subscribe(() => {
+    this.enabled = settings.get("trayEnabled");
+    settings.onChange("trayEnabled", (val) =>
+      this.handleTrayEnabledToggle(val)
+    );
+    settings.onChange("monochromeIconEnabled", () =>
+      this.tray?.setImage(this.getIconPath())
+    );
+    settings.onChange("trayIconRedDotEnabled", () => {
       this.tray?.setImage(this.getIconPath());
     });
   }
@@ -49,7 +72,10 @@ export class TrayManager {
     }
 
     if (IS_WINDOWS) {
-      const guid = uuidv5(`${app.getName()}${IS_DEV ? "-development" : ""}-${app.getAppPath()}`, UUID_NAMESPACE);
+      const guid = uuidv5(
+        `${app.getName()}${IS_DEV ? "-development" : ""}-${app.getAppPath()}`,
+        UUID_NAMESPACE
+      );
 
       this.tray = new Tray(this.getIconPath(), guid);
     } else {
@@ -66,7 +92,7 @@ export class TrayManager {
    *
    * Set the unread status of the tray
    *
-   * @param val value to assugn to messagesAreUnread
+   * @param val value to assign to messagesAreUnread
    */
   public setUnread(val: boolean): void {
     this.messagesAreUnread = val;
@@ -79,28 +105,56 @@ export class TrayManager {
   }
 
   public refreshTrayMenu() {
+    const showIcons = settings.get("showIconsInRecentConversationTrayEnabled");
     const conversationMenuItems: MenuItemConstructorOptions[] =
       this.recentConversations.map(({ name, image, recentMessage, i }) => {
-        const icon =
-          image != null &&
-            image != INITIAL_ICON_IMAGE &&
-            showIconsInRecentConversationTrayEnabled.value
-            ? nativeImage
-              .createFromDataURL(image)
-              .resize({ width: TRAY_AVATAR_SIZE, height: TRAY_AVATAR_SIZE })
-            : undefined;
+        let icon: NativeImage | undefined;
+        if (
+          showIcons &&
+          typeof image === "string" &&
+          image.startsWith("data:image/") &&
+          image !== INITIAL_ICON_IMAGE
+        ) {
+          try {
+            const parsed = nativeImage.createFromDataURL(image);
+            if (!parsed.isEmpty()) {
+              icon = parsed.resize({
+                width: TRAY_AVATAR_SIZE,
+                height: TRAY_AVATAR_SIZE,
+              });
+            }
+          } catch {
+            icon = undefined;
+          }
+        }
 
         return {
           label: name ?? "Name not Found",
           sublabel: recentMessage ?? undefined,
           icon,
           click: () => {
-            getMainWindow()?.show();
-            getMainWindow()?.webContents.send("focus-conversation", i);
-          }
+            const mainWindow = getMainWindow();
+            if (mainWindow && !mainWindow.isDestroyed()) {
+              showMacDock();
+              if (mainWindow.isMinimized()) {
+                mainWindow.restore();
+              }
+              if (!mainWindow.isVisible()) {
+                mainWindow.show();
+              }
+              mainWindow.focus();
+              mainWindow.webContents.send("focus-conversation", i);
+            }
+          },
         };
       });
-    this.tray?.setContextMenu(Menu.buildFromTemplate([...conversationMenuItems, separator, ...trayMenuTemplate]));
+    this.tray?.setContextMenu(
+      Menu.buildFromTemplate([
+        ...conversationMenuItems,
+        separator,
+        ...trayMenuTemplate,
+      ])
+    );
   }
 
   /**
@@ -111,8 +165,11 @@ export class TrayManager {
     if (IS_MAC) {
       filename = "icon_macTemplate.png";
     } else {
-      const unread = this.messagesAreUnread && trayIconRedDotEnabled.value ? "unread_" : "";
-      const mono = monochromeIconEnabled.value ? "_mono" : "";
+      const unread =
+        this.messagesAreUnread && settings.get("trayIconRedDotEnabled")
+          ? "unread_"
+          : "";
+      const mono = settings.get("monochromeIconEnabled") ? "_mono" : "";
       filename = `${unread}icon${mono}.png`;
     }
 
@@ -130,12 +187,19 @@ export class TrayManager {
 
   private handleTrayClick() {
     const mainWindow = getMainWindow();
-    if (!mainWindow) return;
+    if (!mainWindow || mainWindow.isDestroyed()) return;
 
-    if (mainWindow.isVisible()) {
+    if (mainWindow.isVisible() && !mainWindow.isMinimized()) {
       mainWindow.hide();
     } else {
-      mainWindow.show();
+      showMacDock();
+      if (mainWindow.isMinimized()) {
+        mainWindow.restore();
+      }
+      if (!mainWindow.isVisible()) {
+        mainWindow.show();
+      }
+      mainWindow.focus();
     }
   }
 
@@ -146,13 +210,14 @@ export class TrayManager {
   }
 
   public showMinimizeToTrayWarning(): void {
-    if (IS_WINDOWS && trayEnabled.value) {
-      if (!seenMinimizeToTrayWarning.value && this.tray != null) {
+    if (IS_WINDOWS && settings.get("trayEnabled")) {
+      if (!settings.get("seenMinimizeToTrayWarning") && this.tray != null) {
         this.tray.displayBalloon({
           title: "Android Messages",
-          content: "Android Messages is still running in the background. To close it, use the File menu or right-click on the tray icon."
+          content:
+            "Android Messages is still running in the background. To close it, use the File menu or right-click on the tray icon.",
         });
-        seenMinimizeToTrayWarning.next(true);
+        settings.set("seenMinimizeToTrayWarning", true);
       }
     }
   }
@@ -161,9 +226,10 @@ export class TrayManager {
     this.enabled = newValue;
     const menuItemIds = [
       "startInTrayMenuItem",
+      "hideFromTaskbarMenuItem",
       "monochromeIconEnabledMenuItem",
       "showIconsInRecentConversationTrayEnabledMenuItem",
-      "trayIconRedDotEnabledMenuItem"
+      "trayIconRedDotEnabledMenuItem",
     ];
 
     if (newValue) {
@@ -171,9 +237,15 @@ export class TrayManager {
       this.refreshTrayMenu();
     } else {
       this.destroy();
+      showMacDock();
       const mainWindow = getMainWindow();
-      if (!mainWindow?.isVisible()) {
-        mainWindow?.show();
+      if (mainWindow && !mainWindow.isDestroyed()) {
+        if (mainWindow.isMinimized()) {
+          mainWindow.restore();
+        }
+        if (!mainWindow.isVisible()) {
+          mainWindow.show();
+        }
       }
     }
 

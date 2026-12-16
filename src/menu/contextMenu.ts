@@ -1,79 +1,126 @@
-import { ContextMenuParams, Menu, MenuItemConstructorOptions } from "electron";
+import {
+  ContextMenuParams,
+  Event as ElectronEvent,
+  Menu,
+  MenuItemConstructorOptions,
+  WebContents,
+} from "electron";
 import { getMainWindow } from "../helpers/getMainWindow";
 import { separator } from "./items/separator";
-
-// WARNING THIS IS THE ONLY PLACE LEFT WITH FORCE TYPECASTS TO ANY
-// IT HAS NO SIDE EFFECTS
-// I WOULD NOT DO IT BUT I AM NOT POSITIVE HOW TO PROPERLY TYPE IT
 
 const standardMenuTemplate: MenuItemConstructorOptions[] = [
   {
     label: "Copy",
-    role: "copy"
+    role: "copy",
   },
   separator,
   {
     label: "Select All",
-    role: "selectAll"
-  }
+    role: "selectAll",
+  },
 ];
 
 const textMenuTemplate: MenuItemConstructorOptions[] = [
   {
     label: "Undo",
-    role: "undo"
+    role: "undo",
   },
   {
     label: "Redo",
-    role: "redo"
+    role: "redo",
   },
   separator,
   {
     label: "Cut",
-    role: "cut"
+    role: "cut",
   },
   {
     label: "Copy",
-    role: "copy"
+    role: "copy",
   },
   {
     label: "Paste",
-    role: "paste"
+    role: "paste",
   },
   separator,
   {
     label: "Select All",
-    role: "selectAll"
-  }
+    role: "selectAll",
+  },
 ];
 
-export const popupContextMenu = (
-  _event: Electron.Event,
+const getActiveWebContents = (): WebContents | null => {
+  const mainWindow = getMainWindow();
+  if (!mainWindow || mainWindow.isDestroyed()) {
+    return null;
+  }
+
+  const { webContents } = mainWindow;
+  return webContents.isDestroyed() ? null : webContents;
+};
+
+const buildImageMenuTemplate = (
   params: ContextMenuParams
-) => {
+): MenuItemConstructorOptions[] => {
+  const template: MenuItemConstructorOptions[] = [
+    {
+      label: "Copy Image",
+      click: () => {
+        getActiveWebContents()?.copyImageAt(params.x, params.y);
+      },
+    },
+  ];
+
+  if (params.selectionText.trim().length > 0) {
+    template.push({
+      label: "Copy",
+      role: "copy",
+    });
+  }
+
+  template.push(separator, {
+    label: "Select All",
+    role: "selectAll",
+  });
+
+  return template;
+};
+
+export const popupContextMenu = (
+  _event: ElectronEvent,
+  params: ContextMenuParams
+): void => {
   let menu: Menu;
   if (params.mediaType === "none" && params.isEditable) {
     const textMenuTemplateCopy = [...textMenuTemplate];
     if (params.misspelledWord) {
       textMenuTemplateCopy.unshift(
-        { type: "separator" },
+        separator,
         {
           label: "Add to Dictionary",
-          click: () => getMainWindow()?.webContents.session.addWordToSpellCheckerDictionary(params.misspelledWord)
+          click: () => {
+            getActiveWebContents()?.session.addWordToSpellCheckerDictionary(
+              params.misspelledWord
+            );
+          },
         },
-        { type: "separator" }
+        separator
       );
-      for (const suggestion of params.dictionarySuggestions.reverse()) {
+      for (const suggestion of [...params.dictionarySuggestions].reverse()) {
         textMenuTemplateCopy.unshift({
           label: suggestion,
-          click: () => getMainWindow()?.webContents.replaceMisspelling(suggestion)
+          click: () => {
+            getActiveWebContents()?.replaceMisspelling(suggestion);
+          },
         });
       }
     }
     menu = Menu.buildFromTemplate(textMenuTemplateCopy);
+  } else if (params.mediaType === "image") {
+    menu = Menu.buildFromTemplate(buildImageMenuTemplate(params));
   } else {
     menu = Menu.buildFromTemplate(standardMenuTemplate);
   }
 
-  menu?.popup();
+  menu.popup();
 };

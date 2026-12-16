@@ -189,7 +189,7 @@ export function createMessagesObserverController(): MessagesObserverController {
   };
 
   const scanRecentConversations = (): boolean => {
-    if (!currentListEl || !currentListEl.isConnected) {
+    if (!currentListEl?.isConnected) {
       focusFunctions = [];
       return false;
     }
@@ -273,8 +273,7 @@ export function createMessagesObserverController(): MessagesObserverController {
 
   const startBoundedAvatarRetry = (): void => {
     clearAvatarRetryTimer();
-    if (!trayEnabled || !currentListEl || !currentListEl.isConnected) {
-      return;
+    if (!trayEnabled || !currentListEl?.isConnected) {      return;
     }
 
     let attempts = 0;

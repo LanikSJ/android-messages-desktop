@@ -40,7 +40,7 @@ export function showMacDock(): void {
  * running in the menu bar tray without a visible window.
  */
 export function hideMacDock(): void {
-  if (!IS_MAC || !app.dock || !app.dock.isVisible()) {
+  if (!IS_MAC || !app.dock?.isVisible()) {
     return;
   }
 

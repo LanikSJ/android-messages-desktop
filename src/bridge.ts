@@ -86,7 +86,7 @@ function injectMacTitlebar(): void {
       document.querySelector("mw-app")?.parentNode ?? document.body;
     // Append after mw-app so #amd-titlebar comes last in DOM order when
     // Chromium collects draggable regions (later regions win over earlier ones).
-    container?.append(titlebar);
+    container.append(titlebar);
   }
 }
 

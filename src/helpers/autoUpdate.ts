@@ -58,7 +58,7 @@ function reportError(err: unknown): void {
       message: "Couldn't complete the update.",
       detail: err instanceof Error ? err.message : String(err),
       icon: icon(),
-    }).catch((dialogErr) => {
+    }).catch((dialogErr: unknown) => {
       console.error("Failed to show update error dialog:", dialogErr);
     });
   }
@@ -89,7 +89,7 @@ autoUpdater.on("update-not-available", () => {
       message: "You're up to date.",
       detail: `Android Messages Desktop ${app.getVersion()} is the latest version.`,
       icon: icon(),
-    }).catch((err) => {
+    }).catch((err: unknown) => {
       console.error("Failed to show no-update dialog:", err);
     });
   }

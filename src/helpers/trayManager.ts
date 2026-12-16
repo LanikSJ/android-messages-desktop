@@ -55,9 +55,9 @@ export class TrayManager {
 
   constructor() {
     this.enabled = settings.get("trayEnabled");
-    settings.onChange("trayEnabled", (val) =>
-      this.handleTrayEnabledToggle(val)
-    );
+    settings.onChange("trayEnabled", (val) => {
+      this.handleTrayEnabledToggle(val);
+    });
     settings.onChange("monochromeIconEnabled", () =>
       this.tray?.setImage(this.getIconPath())
     );

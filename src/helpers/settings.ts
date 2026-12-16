@@ -274,10 +274,7 @@ export class SettingsStore {
 
     return () => {
       keyListeners?.delete(wrapped);
-      if (
-        keyListeners?.size === 0 &&
-        this.listeners.get(key) === keyListeners
-      ) {
+      if (keyListeners.size === 0 && this.listeners.get(key) === keyListeners) {
         this.listeners.delete(key);
       }
     };

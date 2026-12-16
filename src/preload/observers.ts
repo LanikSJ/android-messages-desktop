@@ -132,7 +132,7 @@ export function createMessagesObserverController(): MessagesObserverController {
 
   let lastUnreadStatus: boolean | null = null;
   let lastSentConversations: RecentConversationPayload[] | null = null;
-  let focusFunctions: Array<() => void> = [];
+  let focusFunctions: (() => void)[] = [];
 
   const clearDebounceTimer = (): void => {
     if (debounceTimer !== null) {
@@ -162,19 +162,19 @@ export function createMessagesObserverController(): MessagesObserverController {
 
   const scheduleAvatarFollowup = (): void => {
     clearAvatarFollowupTimer();
-    if (!trayEnabled || !currentListEl || !currentListEl.isConnected) {
+    if (!trayEnabled || !currentListEl?.isConnected) {
       return;
     }
     avatarFollowupTimer = window.setTimeout(() => {
       avatarFollowupTimer = null;
-      if (trayEnabled && currentListEl && currentListEl.isConnected) {
+      if (trayEnabled && currentListEl?.isConnected) {
         scanRecentConversations();
       }
     }, AVATAR_FOLLOWUP_REFRESH_MS);
   };
 
   const scanUnreadStatus = (): void => {
-    if (!currentListEl || !currentListEl.isConnected) {
+    if (!currentListEl?.isConnected) {
       return;
     }
 
@@ -198,7 +198,7 @@ export function createMessagesObserverController(): MessagesObserverController {
       currentListEl.querySelectorAll("mws-conversation-list-item")
     ).slice(0, RECENT_CONVERSATION_TRAY_COUNT);
 
-    const nextFocusFunctions: Array<() => void> = [];
+    const nextFocusFunctions: (() => void)[] = [];
     let hasUsableAvatar = false;
 
     const data: RecentConversationPayload[] = conversations.map(
@@ -218,7 +218,7 @@ export function createMessagesObserverController(): MessagesObserverController {
           .querySelector(
             "a div.text-content div.snippet-text mws-conversation-snippet span"
           )
-          ?.textContent?.trim();
+          ?.textContent.trim();
 
         const recentMessage =
           snippet && snippet.length > RECENT_CONVERSATION_SNIPPET_LENGTH
@@ -265,7 +265,7 @@ export function createMessagesObserverController(): MessagesObserverController {
     clearDebounceTimer();
     debounceTimer = window.setTimeout(() => {
       debounceTimer = null;
-      if (currentListEl && currentListEl.isConnected) {
+      if (currentListEl?.isConnected) {
         runScan();
       }
     }, SCAN_DEBOUNCE_MS);
@@ -327,7 +327,7 @@ export function createMessagesObserverController(): MessagesObserverController {
   };
 
   const syncConversationListMount = (): void => {
-    if (currentListEl !== null && currentListEl.isConnected) {
+    if (currentListEl?.isConnected) {
       return;
     }
 
@@ -385,7 +385,7 @@ export function createMessagesObserverController(): MessagesObserverController {
       return;
     }
 
-    if (!wasEnabled && started && currentListEl && currentListEl.isConnected) {
+    if (!wasEnabled && started && currentListEl?.isConnected) {
       const hasUsableAvatar = scanRecentConversations();
       if (hasUsableAvatar) {
         scheduleAvatarFollowup();

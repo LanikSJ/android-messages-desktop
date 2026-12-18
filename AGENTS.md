@@ -44,15 +44,21 @@ android-messages-desktop is a desktop client for Android Messages built with Ele
 - Preserve existing functionality unless explicitly asked to change it
 - Update documentation when modifying Electron behavior
 - Test changes locally with `npm run dev` or `electron .` before releasing
-- **DO NOT commit changes to git repositories directly**
+- **DO NOT commit changes to git repositories directly unless the
+  user explicitly approves it**
 - **Always run markdownlint and fix all issues in markdown files before considering changes complete**
 - Run `npm run lint` to format and fix working tree
+- Draft a commit message after every change following the convention
+  below, but **do not commit until the user explicitly approves it**
 
 #### Commit Message Convention
 
 - Use the conventional commit format: `type(scope): description`
 - Common types: `feat`, `fix`, `docs`, `refactor`, `test`, `chore`, `ci`
 - Commit descriptions should be a bullet list of changes made
+- Bullet lines in commit messages may be unlimited width
+- Keep each commit bullet on a single line; the 80-character
+  line limit applies to markdown files, not commit messages
 - Example:
 
   ```text

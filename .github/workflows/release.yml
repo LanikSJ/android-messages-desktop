@@ -2,8 +2,8 @@ name: release
 
 on:
   push:
-    tags:
-      - "[0-9]+.[0-9]+.[0-9]+"
+    branches:
+      - "main"
     paths:
       - .github/workflows/release.yml
       - src/**
@@ -26,37 +26,31 @@ env:
   PNPM_VERSION: 12
 
 jobs:
-  check:
-    name: Check
+  release-please:
+    name: Release Please
     runs-on: ubuntu-latest
+    environment: release
+    permissions:
+      contents: write
+      pull-requests: write
+    outputs:
+      release_created: ${{ steps.release.outputs.release_created }}
+      tag_name: ${{ steps.release.outputs.tag_name }}
+      version: ${{ steps.release.outputs.version }}
+      sha: ${{ steps.release.outputs.sha }}
+      pr_branch: ${{ steps.release.outputs.prs_created == 'true' && steps.release.outputs.pr != '' && fromJSON(steps.release.outputs.pr).headBranchName || '' }}
 
     steps:
-      - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Run Release Please
+        id: release
+        uses: googleapis/release-please-action@551209b7dd10cb61b2fbcdce28aa097d1e689759 # v5.0.3
         with:
-          persist-credentials: false
-          fetch-depth: 1
-
-      - name: Setup Node.js
-        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version: ${{ env.NODE_VERSION }}
-
-      - name: Setup pnpm
-        run: |
-          corepack enable
-          corepack prepare pnpm@${{ env.PNPM_VERSION }} --activate
-          echo "pnpm version: $(pnpm -v)"
-
-      - name: Install dependencies
-        run: pnpm install --frozen-lockfile
-
-      - name: Run quality checks
-        run: pnpm run check
+          token: ${{ secrets.RELEASE_TOKEN || github.token }}
 
   publish:
-    name: Publish Packages (${{ matrix.os }})
-    needs: check
+    name: Publish (${{ matrix.os }})
+    needs: release-please
+    if: ${{ needs.release-please.outputs.release_created == 'true' }}
     runs-on: ${{ matrix.os }}
     # environment: release
     permissions:
@@ -74,19 +68,21 @@ jobs:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          ref: ${{ needs.release-please.outputs.sha }}
           persist-credentials: false
           fetch-depth: 1
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          version: ${{ env.PNPM_VERSION }}
+          run_install: false
 
       - name: Setup Node.js
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: ${{ env.NODE_VERSION }}
-
-      - name: Setup pnpm
-        run: |
-          corepack enable
-          corepack prepare pnpm@${{ env.PNPM_VERSION }} --activate
-          echo "pnpm version: $(pnpm -v)"
+          cache: pnpm
 
       - name: Install Linux Dependencies
         if: runner.os == 'Linux'
@@ -98,17 +94,31 @@ jobs:
             libarchive-tools
 
       - name: Install Dependencies
-        run: |
-          pnpm clean --lockfile
-          pnpm install --no-frozen-lockfile
+        run: pnpm install --frozen-lockfile
 
-      - name: Publish Packages
+      - name: Publish to Draft Release
         run: pnpm run dist --publish always
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Upload Build and Package
+      - name: Upload Build
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: ${{ matrix.os }}-${{ env.NODE_VERSION }}
           path: ./dist
+
+  finalize-release:
+    name: Publish GitHub Release
+    needs: [release-please, publish]
+    if: ${{ needs.release-please.outputs.release_created == 'true' }}
+    runs-on: ubuntu-latest
+    # environment: release
+    permissions:
+      contents: write
+
+    steps:
+      - name: Publish Draft Release
+        uses: softprops/action-gh-release@76df9a0d4636bcedaa4271df5a97749b18adabf5 # v3.0.6
+        with:
+          tag_name: ${{ needs.release-please.outputs.tag_name }}
+          draft: false

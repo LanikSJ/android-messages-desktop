@@ -1,0 +1,10 @@
+{
+  "draft": true,
+  "force-tag-creation": true,
+  "include-v-in-tag": false,
+  "packages": {
+    ".": {
+      "release-type": "node"
+    }
+  }
+}

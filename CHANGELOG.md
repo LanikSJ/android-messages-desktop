@@ -2,13 +2,11 @@
 
 ## [7.3.0](https://github.com/LanikSJ/android-messages-desktop/compare/android-messages-desktop-7.2.0...android-messages-desktop-7.3.0) (2026-12-18)
 
-
 ### Features
 
 * implement custom about window and update CI workflow paths ([#1548](https://github.com/LanikSJ/android-messages-desktop/issues/1548)) ([1496a0a](https://github.com/LanikSJ/android-messages-desktop/commit/1496a0acdc5d0370a194fefbdca75b1f4f5033f1))
 * **skills:** add monthly scheduled skills update workflow ([#1516](https://github.com/LanikSJ/android-messages-desktop/issues/1516)) ([1679481](https://github.com/LanikSJ/android-messages-desktop/commit/1679481537e0e444622db11fbf6172d6d17f71e1))
 * update dependencies and devDependencies ([#1530](https://github.com/LanikSJ/android-messages-desktop/issues/1530)) ([bea045d](https://github.com/LanikSJ/android-messages-desktop/commit/bea045df3989f08d39ba6be43d6c80228ac8826b))
-
 
 ### Bug Fixes
 

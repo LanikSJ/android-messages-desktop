@@ -12,6 +12,8 @@ on:
       - pnpm-lock.yaml
       - pnpm-workspace.yaml
       - tsconfig.*
+      - CHANGELOG.md
+      - .release-please-manifest.json
   workflow_dispatch:
 
 permissions:
@@ -121,4 +123,5 @@ jobs:
         uses: softprops/action-gh-release@76df9a0d4636bcedaa4271df5a97749b18adabf5 # v3.0.6
         with:
           tag_name: ${{ needs.release-please.outputs.tag_name }}
+          name: ${{ needs.release-please.outputs.version }}
           draft: false

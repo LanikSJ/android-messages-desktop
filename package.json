@@ -38,15 +38,15 @@
     "glob": "^15.0.0"
   },
   "devDependencies": {
-    "@types/node": "26.6.11",
-    "brace-expansion": "5.1.2",
-    "electron": "45.6.0",
+    "@types/node": "26.6.12",
+    "brace-expansion": "5.1.5",
+    "electron": "45.7.0",
     "electron-builder": "26.18.0",
     "esbuild": "0.28.2",
-    "oxfmt": "0.81.0",
-    "oxlint": "1.96.0",
+    "oxfmt": "0.83.0",
+    "oxlint": "1.98.0",
     "png2icons": "2.0.1",
-    "tsx": "4.23.15",
+    "tsx": "4.23.16",
     "typescript": "7.0.2"
   }
 }

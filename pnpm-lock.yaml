@@ -8,7 +8,7 @@ overrides:
   tar: 8.1.9
   '@electron/asar': 4.3.4
   app-builder-lib>minimatch: 11.0.13
-  '@electron/universal>minimatch': 11.0.13
+  '@electron/universal>minimatch': 11.0.25
   temp>rimraf: 6.1.5
   semver: 7.8.6
 
@@ -1258,6 +1258,10 @@ packages:
     resolution: {integrity: sha512-TWcAlkmh2ownNpGJH476QHAIPg4OOf/tp1RsGS6xsvdc9xmrhRvImOZamqTrcW6z22e/DAuMnGwGPS0loIE88w==}
     engines: {node: 20 || >=22}
 
+  minimatch@11.0.25:
+    resolution: {integrity: sha512-Oru0C4Ixg+f5WOkcNlaA3a3ZSsLFuCcAlQ0WLA38XtPK55REJF5HwH2nU/c2uCwdDf4vpzrXsYQ/Bx4oigVlVA==}
+    engines: {node: 20 || >=22}
+
   minimatch@11.0.29:
     resolution: {integrity: sha512-sFRjYONExg+IASitKuTR1whjxXyMrAr2ikNo05t48VXeu0r+IkgWqu1Mhmf3JczxGnDcOnCIp1vc5RlsubdL5w==}
     engines: {node: 20 || >=22}
@@ -1744,7 +1748,7 @@ snapshots:
       debug: 4.4.3(supports-color@7.2.0)
       dir-compare: 4.2.0
       fs-extra: 11.4.1
-      minimatch: 11.0.13
+      minimatch: 11.0.25
       plist: 3.1.0
     transitivePeerDependencies:
       - supports-color
@@ -2779,6 +2783,11 @@ snapshots:
     dependencies:
       '@isaacs/nonrecursive-glob-match': 1.1.14
       brace-expansion: 5.1.2
+
+  minimatch@11.0.25:
+    dependencies:
+      '@isaacs/nonrecursive-glob-match': 1.1.14
+      brace-expansion: 5.1.6
 
   minimatch@11.0.29:
     dependencies:

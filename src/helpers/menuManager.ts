@@ -5,7 +5,6 @@ import { helpMenuTemplate } from "../menu/helpMenu";
 import { IS_DEV } from "./constants";
 
 export class MenuManager {
-  private applicationMenu: null | Menu;
   constructor() {
     const menus = createBaseMenuTemplate();
     if (IS_DEV) {
@@ -13,6 +12,5 @@ export class MenuManager {
     }
     menus.push(helpMenuTemplate);
     Menu.setApplicationMenu(Menu.buildFromTemplate(menus));
-    this.applicationMenu = Menu.getApplicationMenu();
   }
 }

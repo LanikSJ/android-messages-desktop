@@ -5,7 +5,7 @@ packages:
 overrides:
   tar: "8.2.1"
   "@electron/asar": "4.3.4"
-  "app-builder-lib>minimatch": "11.0.13"
+  "app-builder-lib>minimatch": "11.0.25"
   "@electron/universal>minimatch": "11.0.25"
   "temp>rimraf": "6.1.5"
   semver: "7.8.6"

@@ -5,11 +5,11 @@ settings:
   excludeLinksFromLockfile: false
 
 overrides:
-  tar: 8.2.2
+  tar: 8.2.3
   '@electron/asar': 4.3.4
-  app-builder-lib>minimatch: 11.0.25
-  '@electron/universal>minimatch': 11.0.25
-  temp>rimraf: 6.1.5
+  app-builder-lib>minimatch: 11.0.31
+  '@electron/universal>minimatch': 11.0.31
+  temp>rimraf: 6.1.7
   semver: 7.8.6
 
 importers:
@@ -30,8 +30,8 @@ importers:
         specifier: 5.1.6
         version: 5.1.6
       electron:
-        specifier: 45.8.2
-        version: 45.8.2(supports-color@7.2.0)
+        specifier: 45.8.3
+        version: 45.8.3(supports-color@7.2.0)
       electron-builder:
         specifier: 26.18.0
         version: 26.18.0(electron-builder-squirrel-windows@26.18.0)(supports-color@7.2.0)
@@ -48,8 +48,8 @@ importers:
         specifier: 2.0.1
         version: 2.0.1
       tsx:
-        specifier: 4.23.16
-        version: 4.23.16
+        specifier: 4.23.18
+        version: 4.23.18
       typescript:
         specifier: 7.1.2
         version: 7.1.2
@@ -941,8 +941,8 @@ packages:
     resolution: {integrity: sha512-bO3y10YikuUwUuDUQRM4KfwNkKhnpVO7IPdbsrejwN9/AABJzzTQ4GeHwyzNSrVO+tEH3/Np255a3sVZpZDjvg==}
     engines: {node: '>=8.0.0'}
 
-  electron@45.8.2:
-    resolution: {integrity: sha512-m8Nk0X0bvjDBzMiFaOAW55ZuL/Bd8E76RpWfKCLDnQSNck+pVjAVybLfSAd5ju6boPpZsetOKpTs/7/RND9mTQ==}
+  electron@45.8.3:
+    resolution: {integrity: sha512-Vw6IddBVwV6xCBpdLPOl7aPUUhLI7ZWbA7733YU1TXKj16d2tJ+5/6IsRA9K37Y9JtHNDE7NRn6ufcHYH8KrtA==}
     engines: {node: '>= 22.12.0'}
     hasBin: true
 
@@ -1457,8 +1457,8 @@ packages:
     resolution: {integrity: sha512-9LkiTwjUh6rT555DtE9rTX+BKByPfrMzEAtnlEtdEwr3Nkffwiihqe2bWADg+OQRjt9gl6ICdmB/ZFDCGAtSow==}
     engines: {node: '>= 4'}
 
-  rimraf@6.1.5:
-    resolution: {integrity: sha512-gcNfGUwu0LdM82sEP6J43BqBEtmPXbUEFRqLx44N5QuWI/juZWh78V6op/0LAO0oEZF11+4niWgJqpzKdmpQVw==}
+  rimraf@6.1.7:
+    resolution: {integrity: sha512-8teZyUZp1sTo/leSqn0t5ok9SxRS7Lxrdsu5J0fwu5jw4kOyzYV1LOAkO+CqmEuwvVxJPBwYsq2FCM3SiehO3w==}
     engines: {node: 20 || >=22}
     hasBin: true
 
@@ -1536,8 +1536,8 @@ packages:
     resolution: {integrity: sha512-qpCAvRl9stuOHveKsn7HncJRvv501qIacKzQlO/+Lwxc9+0q2wLyv4Dfvt80/DPn2pqOBsJdDiogXGR9+OvwRw==}
     engines: {node: '>=8'}
 
-  tar@8.2.2:
-    resolution: {integrity: sha512-SD0n5qq4mQyn/g6I2TpxzUPzMiCquZOH2E6dRmJ/E9PfV6XFz9Al2lKnGjFIBEVG69k8xnkBCmw+RmD1y7M90w==}
+  tar@8.2.3:
+    resolution: {integrity: sha512-we+Kl9CewW7UKfWyucbG0RaTM19pAroyV7nb1+/nW39rv04rj3Re08IAdsSACxGDbQLWbwTDuToWT0nWVJHBeQ==}
     engines: {node: '>=22'}
 
   temp-file@3.4.0:
@@ -1574,8 +1574,8 @@ packages:
   tslib@2.9.1:
     resolution: {integrity: sha512-a4Ux9VKuIMHsOS7ENbEq6hK2ZGYIT27Rtl0E4eD9KqwxhKiQeMZE/9xb3IdYwWaSOyIBQLExhQgXDTYoiCxnWA==}
 
-  tsx@4.23.16:
-    resolution: {integrity: sha512-AdAQF29QXfohymtFo7DAJVTfkiWrfPNVxlfs0vrS9Sly/FZfPBJRG308k51LNHY6lxPCdjIlxKwCGVY2kyqmKA==}
+  tsx@4.23.18:
+    resolution: {integrity: sha512-nnoZb/d0N0Ix36f3lezKPIpiT2LGhUkEHuxApoHhHr4O6qujuljcjdTKmkqPFUAUABUn5pT0BArUZVPMKDK5Wg==}
     engines: {node: '>=18.0.0'}
     hasBin: true
 
@@ -1746,7 +1746,7 @@ snapshots:
       debug: 4.4.3(supports-color@7.2.0)
       dir-compare: 4.2.0
       fs-extra: 11.4.1
-      minimatch: 11.0.25
+      minimatch: 11.0.31
       plist: 3.1.0
     transitivePeerDependencies:
       - supports-color
@@ -2152,13 +2152,13 @@ snapshots:
       js-yaml: 4.3.3
       json5: 2.2.3
       lazy-val: 1.0.5
-      minimatch: 11.0.25
+      minimatch: 11.0.31
       pkijs: 3.4.3
       plist: 3.1.0
       proper-lockfile: 4.1.2
       resedit: 1.7.2
       semver: 7.8.6
-      tar: 8.2.2
+      tar: 8.2.3
       temp-file: 3.4.0
       tiny-async-pool: 1.3.0
       unzipper: 0.12.5
@@ -2438,7 +2438,7 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  electron@45.8.2(supports-color@7.2.0):
+  electron@45.8.3(supports-color@7.2.0):
     dependencies:
       '@electron-internal/extract-zip': 1.0.11
       '@electron/get': 5.1.1(supports-color@7.2.0)
@@ -2820,7 +2820,7 @@ snapshots:
       nopt: 9.0.0
       proc-log: 6.1.0
       semver: 7.8.6
-      tar: 8.2.2
+      tar: 8.2.3
       tinyglobby: 0.2.17
       undici: 6.29.2
       which: 6.0.1
@@ -2993,7 +2993,7 @@ snapshots:
 
   retry@0.12.0: {}
 
-  rimraf@6.1.5:
+  rimraf@6.1.7:
     dependencies:
       glob: 15.0.20
       package-json-from-dist: 1.0.1
@@ -3074,7 +3074,7 @@ snapshots:
     dependencies:
       has-flag: 4.0.0
 
-  tar@8.2.2: {}
+  tar@8.2.3: {}
 
   temp-file@3.4.0:
     dependencies:
@@ -3084,7 +3084,7 @@ snapshots:
   temp@0.9.4:
     dependencies:
       mkdirp: 0.5.6
-      rimraf: 6.1.5
+      rimraf: 6.1.7
 
   tiny-async-pool@1.3.0:
     dependencies:
@@ -3111,7 +3111,7 @@ snapshots:
 
   tslib@2.9.1: {}
 
-  tsx@4.23.16:
+  tsx@4.23.18:
     dependencies:
       esbuild: 0.28.2
     optionalDependencies:

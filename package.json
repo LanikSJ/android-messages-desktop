@@ -40,13 +40,13 @@
   "devDependencies": {
     "@types/node": "26.6.12",
     "brace-expansion": "5.1.6",
-    "electron": "45.8.2",
+    "electron": "45.8.3",
     "electron-builder": "26.18.0",
     "esbuild": "0.28.2",
     "oxfmt": "0.85.0",
     "oxlint": "1.100.0",
     "png2icons": "2.0.1",
-    "tsx": "4.23.16",
+    "tsx": "4.23.18",
     "typescript": "7.1.2"
   }
 }
